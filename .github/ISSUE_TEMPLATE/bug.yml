@@ -1,0 +1,18 @@
+name: Something is wrong
+description: A display misbehaves, or Sunmill does
+body:
+  - type: input
+    id: mac
+    attributes: {label: Mac model and macOS version, placeholder: "MacBook Air M4, macOS 27.3"}
+    validations: {required: true}
+  - type: input
+    id: display
+    attributes: {label: Display and how it is connected, placeholder: "27 inch 4K monitor, over a USB-C dock"}
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "What did you do, what did you expect, and what did the screens show?"}
+    validations: {required: true}
+  - type: textarea
+    id: report
+    attributes: {label: Report, description: "Settings > Diagnostics > Copy Report. It has no serial numbers.", render: text}

@@ -1,0 +1,68 @@
+name: Sunmill
+options:
+  bundleIdPrefix: io.github.mateuszhoffman
+  deploymentTarget: {macOS: "26.0"}
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+packages:
+  SunmillKit: {path: Packages/SunmillKit}
+  Sparkle: {url: https://github.com/sparkle-project/Sparkle, exactVersion: 2.11.1}
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.9.0"
+    CURRENT_PROJECT_VERSION: "$(MARKETING_VERSION)"
+    ARCHS: arm64
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+  configs:
+    # Without this, Xcode lets any program attach to the finished app and load code into it.
+    Release: {CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO}
+targets:
+  Sunmill:
+    type: application
+    platform: macOS
+    sources:
+      - {path: App/Sources}
+      - {path: App/AppIcon.icon, buildPhase: resources, type: file}
+      - {path: App/Assets.xcassets}
+      - {path: App/Licenses.txt, buildPhase: resources}
+    settings:
+      base:
+        PRODUCT_NAME: Sunmill
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.mateuszhoffman.sunmill
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/Sunmill.entitlements
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
+      configs:
+        Debug: {PRODUCT_BUNDLE_IDENTIFIER: io.github.mateuszhoffman.sunmill.debug}
+    dependencies:
+      - {package: Sparkle}
+      - {package: SunmillKit, product: SunmillDesk}
+      - {package: SunmillKit, product: SunmillCore}
+      - {package: SunmillKit, product: SunmillHardware}
+      - {target: SunmillCLI, embed: true, codeSign: true, copy: {destination: wrapper, subpath: Contents/Helpers}}
+      - {target: SunmillGuard, embed: true, codeSign: true, copy: {destination: wrapper, subpath: Contents/Helpers}}
+  SunmillCLI:
+    type: tool
+    platform: macOS
+    sources: [Tools/CLI]
+    settings: {base: {PRODUCT_NAME: sunmill, PRODUCT_MODULE_NAME: SunmillCLI, PRODUCT_BUNDLE_IDENTIFIER: io.github.mateuszhoffman.sunmill.cli, ENABLE_HARDENED_RUNTIME: YES, SKIP_INSTALL: YES}}
+    dependencies: [{package: SunmillKit, product: SunmillCore}, {package: SunmillKit, product: SunmillHardware}]
+  SunmillGuard:
+    type: tool
+    platform: macOS
+    sources: [Tools/Guard]
+    settings: {base: {PRODUCT_NAME: sunmill-guard, PRODUCT_MODULE_NAME: SunmillGuard, PRODUCT_BUNDLE_IDENTIFIER: io.github.mateuszhoffman.sunmill.guard, ENABLE_HARDENED_RUNTIME: YES, SKIP_INSTALL: YES}}
+    dependencies: [{package: SunmillKit, product: SunmillCore}, {package: SunmillKit, product: SunmillHardware}]
+schemes:
+  Sunmill:
+    build: {targets: {Sunmill: all}}
+    run: {config: Debug}

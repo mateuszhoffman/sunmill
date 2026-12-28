@@ -1,0 +1,6 @@
+// Builds on any Mac without an Apple account. To sign with your own team, create Local.xcconfig:
+//   CODE_SIGN_IDENTITY = Apple Development
+//   DEVELOPMENT_TEAM = XXXXXXXXXX
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+#include? "Local.xcconfig"
