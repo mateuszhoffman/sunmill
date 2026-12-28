@@ -53,7 +53,7 @@ enum Shots {
     if arg("fixture") != nil {
       if e.screens.count > 1 { for (i, s) in e.screens.enumerated() { e.setLight(s, [0.72, 0.41, 0.64, 0.3, 0.9, 0.55][i % 6]) } }
       if arg("scenes") != "none" { e.saveScene("Focus"); e.saveScene("Evening"); e.saveScene("Presenting") }
-      if let l = arg("light").flatMap(Double.init), let s = e.screens.first { e.setLight(s, l) }
+      if let l = arg("light").flatMap({ Double($0.replacingOccurrences(of: "m", with: "-")) }), let s = e.screens.first { e.setLight(s, l) }
     }
     if arg("stage") == "seam", e.screens.count > 1 {
       app.startSeam(e.screens[0], e.screens[1])
@@ -104,7 +104,9 @@ enum Shots {
       let w = NSWindow(contentRect: NSRect(x: 300, y: 500, width: 720, height: 330), styleMask: .borderless, backing: .buffered, defer: false)
       w.isReleasedWhenClosed = false; w.contentView = NSHostingView(rootView: Icons()); w.level = .floating; w.orderFrontRegardless(); frame = w.frame
     case "hud":
-      app.hud.show(); try? await Task.sleep(for: .milliseconds(150)); frame = NSApp.windows.first { $0.level == .screenSaver && $0.isVisible }?.frame.insetBy(dx: 36, dy: 36) ?? .zero
+      if let l = arg("light").flatMap({ Double($0.replacingOccurrences(of: "m", with: "-")) }) { for s in e.screens { e.setLight(s, l) } }
+      if arg("volume") != nil { app.hud.show(volumeOf: e.screens.first { x in x.volume != nil && NSScreen.screens.contains { $0.displayID == x.drawID } } ?? e.screens[0]) } else { app.hud.show() }
+      try? await Task.sleep(for: .milliseconds(150)); frame = NSApp.windows.first { $0.level == .screenSaver && $0.isVisible }?.frame.insetBy(dx: 36, dy: 36) ?? .zero
     case "trial":
       if let s = e.screens.first, let c = s.choices.first(where: { $0.id != s.currentChoice.id }) { await e.tryOut(c, on: s) }
       try? await Task.sleep(for: .milliseconds(600)); frame = NSApp.windows.first { $0.level == .screenSaver && $0.isVisible }?.frame.insetBy(dx: 36, dy: 36) ?? .zero
@@ -125,7 +127,7 @@ enum Shots {
     for w in NSApp.windows where w.isVisible && w.styleMask.contains(.titled) { w.level = .floating; w.orderFrontRegardless() }
     show(behind: frame.insetBy(dx: -40, dy: -40))
     try? await Task.sleep(for: .milliseconds(500))
-    if arg("stage") == "hud" { app.hud.show(); try? await Task.sleep(for: .milliseconds(120)) }
+    if arg("stage") == "hud" { if arg("volume") != nil { app.hud.show(volumeOf: e.screens.first { x in x.volume != nil && NSScreen.screens.contains { $0.displayID == x.drawID } } ?? e.screens[0]) } else { app.hud.show() }; try? await Task.sleep(for: .milliseconds(120)) }
     let top = (NSScreen.screens.first?.frame.maxY ?? 0), r = frame.insetBy(dx: -24, dy: -24)
     print("SHOT \(Int(r.minX)),\(Int(top - r.maxY)),\(Int(r.width)),\(Int(r.height)) item=\(app.panel.itemFrame ?? .zero) open=\(app.panel.lastOpen.map { "\($0)" } ?? "-")"); fflush(stdout)
   }
@@ -219,6 +221,11 @@ enum Shots {
       for press in [up, up, down] { let took = press(); try? await Task.sleep(for: .milliseconds(120)); seen.append(took ? app.engine.level : -9) }
       print("KEYS \(name) \(seen[1] > seen[0] && seen[2] > seen[1] && abs(seen[3] - seen[1]) < 0.001 ? "ok" : "BAD") \(seen)")
     }
+    // The read-out hangs from the top of the screen, to the right, and one press is one step of its bar.
+    let shown = NSApp.windows.filter { $0.isVisible && $0.level == .screenSaver }.map { $0.frame.insetBy(dx: 36, dy: 36) }
+    let hangs = !shown.isEmpty && shown.allSatisfy { r in NSScreen.screens.contains { let f = $0.visibleFrame; return f.contains(r) && f.maxY - r.maxY <= 12 && f.maxX - r.maxX <= 12 } }
+    let full = [0, 0.5, 9.0 / 16, 1].map { Steps.fill($0).filter { $0 == 1 }.count }
+    print("HUD \(hangs && Preferences.HUDPlace.standard == .right && full == [0, 8, 9, 16] ? "ok" : "BAD") \(shown) \(full)")
     print("KEYS others \(!key(0) && !key(49) && !media(16) ? "ok" : "BAD")"); print("SHOT done"); fflush(stdout)
   }
 

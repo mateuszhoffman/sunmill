@@ -47,5 +47,6 @@ for w in "Move displays together" "Dell U3225QE brightness" "Dell U3225QE volume
 done
 [ $missing = 0 ] || exit 1
 echo "All controls found"
-keys=$(walk -stage keys -fixture two); grep KEYS $keys; [ $(grep -c "KEYS .* ok" $keys) = 3 ] || { echo "The brightness keys do not work"; exit 1; }
+keys=$(walk -stage keys -fixture two -hud "Top right, like macOS"); grep -E "KEYS|HUD" $keys; [ $(grep -c "KEYS .* ok" $keys) = 3 ] || { echo "The brightness keys do not work"; exit 1; }
+grep -q "HUD ok" $keys || { echo "The brightness read-out is not at the top right, or its steps are wrong"; exit 1; }
 drag=$(walk -stage drag -fixture two); grep DRAG $drag; [ $(grep -c "DRAG .* ok" $drag) = 2 ] || { echo "A slider does not follow the hand"; exit 1; }

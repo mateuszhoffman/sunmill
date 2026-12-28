@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.2 (2026-12-28)
+
+- The brightness and volume read-out now looks like the one in macOS 27: glass at the top right, under the menu bar, with an icon and a bar of sixteen steps. The large number is gone.
+- Settings > Menu can move it to the top or bottom middle, or turn it off.
+
 ## 0.9.1 (2026-12-28)
 
 - The brightness keys work on more keyboards: those that send them as ordinary keys, F14 and F15, and keys remapped by another program.

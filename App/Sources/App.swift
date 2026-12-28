@@ -161,7 +161,7 @@ import SwiftUI
 }
 
 @Observable final class Preferences {
-  enum HUDPlace: String, CaseIterable, Identifiable { case bottom = "Bottom", top = "Top", off = "Do not show"; var id: Self { self } }
+  enum HUDPlace: String, CaseIterable, Identifiable { case right = "Top right, like macOS", top = "Top", bottom = "Bottom", off = "Do not show"; var id: Self { self }; static let standard = right }
   /// Left out until someone wants them. All of it is in Settings either way.
   static let shortMenu = Set([PanelItem.contrast, .mode, .preset, .colorMode, .hdr, .rotation, .main].map(\.rawValue))
   /// Rows left out of the panel, by PanelItem.
@@ -179,7 +179,7 @@ import SwiftUI
     let d = UserDefaults.standard
     brightnessKeys = d.bool(forKey: "brightnessKeys"); hiddenItems = d.stringArray(forKey: "hiddenItems").map(Set.init) ?? Self.shortMenu
     together = d.object(forKey: "together") as? Bool ?? true
-    hidesTools = d.bool(forKey: "hidesTools"); hidesScenes = d.bool(forKey: "hidesScenes"); hud = d.string(forKey: "hud").flatMap(HUDPlace.init) ?? .bottom
+    hidesTools = d.bool(forKey: "hidesTools"); hidesScenes = d.bool(forKey: "hidesScenes"); hud = d.string(forKey: "hud").flatMap(HUDPlace.init) ?? .standard
     var all: [ShortcutAction: Shortcut?] = Shortcut.defaults
     if let d = UserDefaults.standard.data(forKey: "shortcuts"), let saved = try? JSONDecoder().decode([String: Shortcut?].self, from: d) {
       for a in ShortcutAction.all { if let s = saved[a.key] { all[a] = s } }
