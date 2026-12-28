@@ -9,7 +9,7 @@ import Testing
   /// Three evenings of setting the light to 30 by hand.
   func taught() async -> Bench {
     let b = Bench(pair()); await b.start(); b.later(60)
-    for _ in 0..<3 { b.engine.setDesk(0.9, byHand: false); b.engine.setDesk(0.3); try? await Task.sleep(for: .milliseconds(60)); b.later(86_400) }
+    for _ in 0..<3 { b.engine.setDesk(0.9, byHand: false); b.engine.setDesk(0.3); await b.engine.handTask?.value; b.later(86_400) }
     return b
   }
   @Test("It offers once, and never acts before it is asked") func offers() async {
