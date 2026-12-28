@@ -155,6 +155,7 @@ struct FooterNotice: View {
           Button(a.title) {
             switch a { case .whichIsWhich: SunmillApp.shared.showIdentify(); case .reconnect(let id): Task { await engine.reconnect(id) }
             case .useHabit: engine.useHabit(true)
+            case .allowKeys: SunmillApp.shared.panel.close(); SunmillApp.shared.brightnessKeys.start(askIfNeeded: true)
             case .improve(let id): if let s = engine.screens.first(where: { $0.id == id }) { SunmillApp.shared.panel.close(); Task { await engine.improve(s) } }
             }
           }.buttonStyle(.plain).font(.system(size: 12, weight: .semibold)).underline()
@@ -172,7 +173,7 @@ struct FooterNotice: View {
 }
 
 extension Notice.Action {
-  var title: String { switch self { case .whichIsWhich: "Show me"; case .reconnect: "Turn on"; case .useHabit: "Use it"; case .improve: "Improve" } }
+  var title: String { switch self { case .whichIsWhich: "Show me"; case .reconnect: "Turn on"; case .useHabit: "Use it"; case .improve: "Improve"; case .allowKeys: "Allow" } }
 }
 
 /// Saved states of the whole desk. One tap each.

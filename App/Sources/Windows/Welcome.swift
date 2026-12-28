@@ -3,7 +3,7 @@ import SunmillCore
 import SunmillDesk
 import SwiftUI
 
-/// The first launch: the person's own desk, already recognised. One screen, no permissions.
+/// The first launch: the person's own desk, already recognised. One screen, and no permission unless someone ticks the keys.
 final class WelcomeWindow: NSObject, NSWindowDelegate {
   let window: NSWindow
   private let done: () -> Void
@@ -43,7 +43,14 @@ struct WelcomeView: View {
         .font(.system(size: 14, weight: .medium)).multilineTextAlignment(.center).quiet().frame(width: 420).padding(.top, 8)
       Spacer(minLength: 18)
       HStack {
-        Toggle("Open at login", isOn: $prefs.opensAtLogin).toggleStyle(.checkbox)
+        VStack(alignment: .leading, spacing: 8) {
+          Toggle("Open at login", isOn: $prefs.opensAtLogin)
+          if engine.screens.contains(where: { !$0.live.fingerprint.isBuiltin }) {
+            Toggle("Use the keyboard's brightness keys (macOS will ask)", isOn: Binding(get: { prefs.brightnessKeys }, set: { on in
+              prefs.brightnessKeys = on; if on { SunmillApp.shared.brightnessKeys.start(askIfNeeded: true) } else { SunmillApp.shared.brightnessKeys.stop() }
+            }))
+          }
+        }.toggleStyle(.checkbox)
         Spacer()
         Button(action: close) { Text("Show me").font(.system(size: 13, weight: .semibold)).foregroundStyle(Look.ground).frame(width: 120, height: 36).background(Capsule().fill(.primary)).contentShape(.capsule) }.buttonStyle(.plain).keyboardShortcut(.defaultAction)
       }.padding(.horizontal, 28).padding(.bottom, 24)

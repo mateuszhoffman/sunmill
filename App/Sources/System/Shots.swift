@@ -73,6 +73,7 @@ enum Shots {
       print("SHOT done"); fflush(stdout); return
     }
     if arg("stage") == "drag" { await drag(app); return }
+    if arg("stage") == "keys" { await keys(app); return }
     if arg("stage") == "exercise" { await exercise(e); return }
     if arg("stage") == "controls" { await controls(app); return }
     if arg("stage") == "pointer" { await app.share.start(); try? await Task.sleep(for: .seconds(1)); await app.share.exercisePointer(); app.share.stop(); print("SHOT done"); fflush(stdout); NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0); return }
@@ -206,6 +207,19 @@ enum Shots {
       (t as NSString).draw(at: NSPoint(x: r.minX + 40, y: r.minY + 15), withAttributes: [.font: NSFont.boldSystemFont(ofSize: 48), .foregroundColor: NSColor.white])
     }
     NSGraphicsContext.current = nil; return s
+  }
+
+  /// Hands made-up key presses to the code that listens to the keyboard, in each form a keyboard sends them. Nothing reaches other apps.
+  private static func keys(_ app: SunmillApp) async {
+    let plain = PlainKeys { app.nudge($0, fine: $1) }
+    func media(_ c: Int) -> Bool { [0x0A, 0x0B].map { s in app.brightnessKeys.handle(NSEvent.otherEvent(with: .systemDefined, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, subtype: 8, data1: c << 16 | s << 8, data2: -1)!.cgEvent!) }.allSatisfy { $0 } }
+    func key(_ c: Int) -> Bool { [true, false].map { d in let e = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(c), keyDown: d)!; e.flags = []; return plain.handle(e, d ? .keyDown : .keyUp) }.allSatisfy { $0 } }
+    for (name, up, down) in [("media", { media(2) }, { media(3) }), ("plain", { key(144) }, { key(145) })] {
+      app.engine.setDesk(0.5); var seen = [app.engine.level]
+      for press in [up, up, down] { let took = press(); try? await Task.sleep(for: .milliseconds(120)); seen.append(took ? app.engine.level : -9) }
+      print("KEYS \(name) \(seen[1] > seen[0] && seen[2] > seen[1] && abs(seen[3] - seen[1]) < 0.001 ? "ok" : "BAD") \(seen)")
+    }
+    print("KEYS others \(!key(0) && !key(49) && !media(16) ? "ok" : "BAD")"); print("SHOT done"); fflush(stdout)
   }
 
   /// An invented slide with an invented password on it, and where that password is.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 (2026-12-28)
+
+- The brightness keys work on more keyboards: those that send them as ordinary keys, F14 and F15, and keys remapped by another program.
+- The welcome screen offers the brightness keys, so they no longer have to be found in Settings.
+- If macOS withdraws the permission, for example after an update, the menu says so and offers to ask again. Once allowed, the keys work without a restart.
+
 ## 0.9.0 (2026-12-28)
 
 First public version.

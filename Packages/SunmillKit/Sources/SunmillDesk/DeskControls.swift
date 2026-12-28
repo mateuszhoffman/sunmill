@@ -10,6 +10,9 @@ public extension DeskEngine {
   /// Called when the menu closes. What was said has been read; only a question stays.
   func noticeRead() { if let n = notice, n.action == nil { notice = nil } }
   func say(_ text: String) { notice = Notice(kind: .problem, text: text) }
+  /// Something only the person can do. It stays until it is done.
+  func ask(_ text: String, _ action: Notice.Action) { notice = Notice(kind: .info, text: text, action: action) }
+  func answered(_ action: Notice.Action) { if notice?.action == action { notice = nil } }
   func extras(_ id: UUID) -> DisplayExtras { library.extras?[id] ?? DisplayExtras() }
   func editExtras(_ id: UUID, _ change: (inout DisplayExtras) -> Void) {
     var e = extras(id); change(&e)

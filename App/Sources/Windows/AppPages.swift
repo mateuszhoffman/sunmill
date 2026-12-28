@@ -85,7 +85,6 @@ struct GeneralPage: View {
   let engine: DeskEngine
   @Bindable var prefs: Preferences
   let keys: BrightnessKeys
-  @State private var waiting = false
   private var updater: Updater { SunmillApp.shared.updater }
   var body: some View {
     Form {
@@ -95,12 +94,12 @@ struct GeneralPage: View {
       } footer: { Text("Sunmill has to be running to put your desk back after a restart.") }
       Section {
         Toggle("Brightness and volume keys control external displays", isOn: Binding(get: { prefs.brightnessKeys }, set: { on in
-          prefs.brightnessKeys = on; if on { waiting = !keys.start(askIfNeeded: true) } else { keys.stop(); waiting = false }
+          prefs.brightnessKeys = on; if on { keys.start(askIfNeeded: true) } else { keys.stop() }
         }))
-        if waiting {
-          LabeledContent("Waiting for permission") { Button("Try Again") { waiting = !keys.start(askIfNeeded: true) } }
+        if prefs.brightnessKeys, !keys.isRunning {
+          LabeledContent { Button("Open Accessibility") { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!) } } label: { Text("Waiting for permission"); Text("Switch Sunmill on in that list. If it is on already, remove it with the minus button and add it again.") }
         }
-      } footer: { Text("macOS asks for Accessibility access, because these keys normally go straight to the system. Sunmill only looks at brightness and volume keys. Everything else works without it.") }
+      } footer: { Text("macOS asks for Accessibility access, because these keys normally go straight to the system. macOS then shows Sunmill every key you press. It acts on brightness and volume keys and passes the rest on, and keeps none of them. Everything else works without this.") }
       Section {
         Toggle("Set the light by itself", isOn: Binding(get: { engine.habit.isOn }, set: { engine.useHabit($0) }))
         LabeledContent("Learned from") { HStack { Text(engine.habit.samples.isEmpty ? "Nothing yet" : "\(engine.habit.samples.count) times you set it on this desk"); if !engine.habit.samples.isEmpty { Button("Forget") { engine.forgetHabit() } } } }
@@ -113,7 +112,7 @@ struct GeneralPage: View {
         }
       } footer: { Text("No account and no telemetry. Sunmill uses the network for one thing: asking GitHub whether there is a newer version.") }
     }
-    .onAppear { updater.refresh(); waiting = prefs.brightnessKeys && !keys.isRunning }
+    .onAppear { updater.refresh() }
   }
 }
 

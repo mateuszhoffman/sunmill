@@ -96,7 +96,11 @@ Turn off Open at login, quit Sunmill and move it to the Trash. When it quits, yo
 | ↑ ↓ ← →, ⇥ | In the menu: change the selected fader, go to the next |
 | ⌘S, ⌘, | In the menu: save a scene, open Settings |
 
-Hold ⇧ for fine steps and ⌥ to move one display alone. You can change the global keys in Settings. The Mac's own brightness and volume keys can control external displays too; that is off until you ask for it, because macOS wants the Accessibility permission.
+Hold ⇧ for fine steps and ⌥ to move one display alone. You can change the global keys in Settings.
+
+### The brightness keys on your keyboard
+
+They can control external displays too, and so can the volume keys. That is off until you tick it, on the welcome screen or in Settings > General, because macOS wants the Accessibility permission for it. It works with Apple keyboards, with others that send brightness as an ordinary key, and with F14 and F15. With that permission macOS shows Sunmill every key you press. Sunmill acts on the brightness and volume keys and passes the rest on. It keeps none of them.
 
 ## Command line, links and assistants
 

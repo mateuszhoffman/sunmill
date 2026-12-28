@@ -15,7 +15,8 @@ import SwiftUI
   let edge = EdgeLight(), updater = Updater()
   private(set) var share: SharedScreen!
   private(set) var copies: CopyWindows!, mac: MacSwitches!
-  private var trialWindows: TrialWindows!, server: ControlServer!, keys: ShortcutCenter!, brightnessKeys: BrightnessKeys!
+  private var trialWindows: TrialWindows!, server: ControlServer!, keys: ShortcutCenter!
+  private(set) var brightnessKeys: BrightnessKeys!
   private var settings: SettingsWindow?, welcome: WelcomeWindow?, identify: IdentifyWindows?
 
   private(set) var seam: SeamController?
@@ -54,7 +55,7 @@ import SwiftUI
     server = ControlServer { [unowned self] in await answer($0) }
     keys = ShortcutCenter(prefs: prefs) { [weak self] in self?.perform($0) }
     brightnessKeys = BrightnessKeys(engine: engine, hud: hud)
-    if prefs.brightnessKeys { brightnessKeys.start(askIfNeeded: false) }
+    let keysWork = !prefs.brightnessKeys || brightnessKeys.start(askIfNeeded: false)
     Task {
       await engine.start()
       panel.prepare()
@@ -62,6 +63,8 @@ import SwiftUI
       if Shots.isActive { await Shots.run(self); return }
       #endif
       updater.start()
+      // An update signed without a certificate loses the permission, and dead keys would look like a fault.
+      if !keysWork { engine.ask("The brightness keys need Accessibility access", .allowKeys) }
       if !d.bool(forKey: "welcomed") { showWelcome() }
     }
   }

@@ -1,6 +1,6 @@
 # What was tested, and what was not
 
-28 December 2026, version 0.9.0. One desk: MacBook Pro with M5 Max, macOS 27.3, lid closed, a Dell U3225QE (4K, 120 Hz) above a Corsair Xeneon Edge (2560 × 720, 60 Hz). Both over USB-C.
+28 December 2026, versions 0.9.0 and 0.9.1. One desk: MacBook Pro with M5 Max, macOS 27.3, lid closed, a Dell U3225QE (4K, 120 Hz) above a Corsair Xeneon Edge (2560 × 720, 60 Hz). Both over USB-C.
 
 ## On real displays
 
@@ -41,7 +41,7 @@ The battery itself was not measured.
 
 ## On pretend displays
 
-160 automated tests run on displays made of numbers. They cover telling displays apart, damaged save files, a wake that scrambles everything, monitors that wake late or never answer, automatic return, the light it learns, and which text counts as private.
+162 automated tests run on displays made of numbers. They cover telling displays apart, damaged save files, a wake that scrambles everything, monitors that wake late or never answer, automatic return, the light it learns, and which text counts as private.
 
 For Macs and displays we don't own, the tests cover:
 
@@ -61,7 +61,7 @@ A test with pretend displays shows that Sunmill makes the right decision. It can
 - Putting the whole Mac to sleep, pulling a cable, opening the lid.
 - Two identical monitors on a real desk.
 - Switching inputs, standby, and mirroring between two real displays.
-- The global keys, the brightness keys and the Shortcuts actions. The build registers them.
+- The global keys and the Shortcuts actions. The build registers them. The brightness keys were only checked with made-up key presses handed to the app, in both forms a keyboard sends them.
 - A real Teams or Zoom meeting. A second program listed and captured the shared display, which is what those apps do.
 - Bring a Window, and choosing a window for a live picture.
 - The learned light over real days.

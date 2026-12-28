@@ -69,7 +69,7 @@ import Observation
 /// A short, plain message for the footer of the panel. There are no pop-ups.
 public struct Notice: Equatable, Identifiable, Sendable {
   public enum Kind: Sendable { case good, info, problem }
-  public enum Action: Sendable, Equatable { case whichIsWhich, reconnect(UUID), useHabit, improve(UUID) }
+  public enum Action: Sendable, Equatable { case whichIsWhich, reconnect(UUID), useHabit, improve(UUID), allowKeys }
   public var id = UUID()
   public var kind: Kind
   public var text: String
