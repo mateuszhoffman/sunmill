@@ -28,6 +28,7 @@ public enum Command {
     sunmill dark on|off                 Dark Mode
     sunmill night on|off                Night Shift
     sunmill awake on|off                keep the Mac awake
+    sunmill clean                       every screen black, keyboard off; ⌘ five times ends it
     sunmill rescue                      every screen on and visible, even if Sunmill has crashed
     sunmill mcp                         let an AI assistant use these commands
   """
@@ -66,6 +67,7 @@ public enum Command {
     case "share": return Request(.share, target: rest.first)
     case "keep": return Request(.keep)
     case "back": return Request(.putBack)
+    case "clean": return words.isEmpty ? Request(.clean) : nil
     case "rescue": return Request(.rescue)
     default: return nil
     }

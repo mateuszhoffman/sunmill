@@ -14,7 +14,7 @@ import SwiftUI
   private(set) var hud: HUD!
   let edge = EdgeLight(), updater = Updater()
   private(set) var share: SharedScreen!
-  private(set) var copies: CopyWindows!, mac: MacSwitches!
+  private(set) var copies: CopyWindows!, mac: MacSwitches!, cleaning: CleaningMode!
   private var trialWindows: TrialWindows!, server: ControlServer!, keys: ShortcutCenter!
   private(set) var brightnessKeys: BrightnessKeys!
   private var settings: SettingsWindow?, welcome: WelcomeWindow?, identify: IdentifyWindows?
@@ -49,6 +49,7 @@ import SwiftUI
     if !staged { d.set(true, forKey: "running") }
 
     hud = HUD(engine: engine, prefs: prefs); share = SharedScreen(engine: engine); copies = CopyWindows(); mac = MacSwitches(engine: engine)
+    cleaning = CleaningMode(engine: engine) { [unowned self] in mac.sleepDisplays() }
     engine.arrived = { [weak self] in self?.arrived($0) }
     panel = PanelController(engine: engine, ui: ui, prefs: prefs)
     trialWindows = TrialWindows(engine: engine)
@@ -73,7 +74,7 @@ import SwiftUI
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
     if leaving { return .terminateLater }
     leaving = true
-    Task { share.stop(); copies.stopAll(); await engine.shutDown(); UserDefaults.standard.set(false, forKey: "running"); server.stop(); NSApp.reply(toApplicationShouldTerminate: true) }
+    Task { cleaning.stop(); share.stop(); copies.stopAll(); await engine.shutDown(); UserDefaults.standard.set(false, forKey: "running"); server.stop(); NSApp.reply(toApplicationShouldTerminate: true) }
     return .terminateLater
   }
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool { panel.toggle(); return false }
@@ -90,7 +91,14 @@ import SwiftUI
     if let s = a.scene.flatMap({ s in engine.scenes.first { $0.id == s } }) { recall(s) }
     if let n = a.shortcut, !n.isEmpty { MacSwitches.runShortcut(n) }
   }
-  func rescue() async { copies.leaveFullScreen(); await engine.rescue() }
+  func rescue() async { cleaning.stop(); copies.leaveFullScreen(); await engine.rescue() }
+
+  /// Says what is in the way, or nil when every screen is black.
+  @discardableResult func clean() -> String? {
+    let problem = cleaning.start()
+    if let problem { engine.say(problem); if !panel.isOpen { panel.open() } } else { panel.close() }
+    return problem
+  }
 
   /// What has a window or belongs to the Mac is answered here. Everything else is the desk's.
   func answer(_ r: Request) async -> Reply {
@@ -101,6 +109,7 @@ import SwiftUI
     case .dark: guard mac.canSetDark else { return Reply(ok: false, text: "This macOS does not let Sunmill switch Dark Mode.") }; mac.setDark(on); return Reply(ok: true, text: "Dark Mode is \(on ? "on" : "off").")
     case .night: guard mac.nightShift != nil else { return Reply(ok: false, text: "Night Shift is not available on this Mac.") }; mac.setNightShift(on); return Reply(ok: true, text: "Night Shift is \(mac.nightShift == true ? "on" : "off").")
     case .awake: mac.setAwake(on); return Reply(ok: true, text: on ? "The displays stay on until you say otherwise." : "The displays may sleep again.")
+    case .clean: let problem = clean(); return Reply(ok: problem == nil, text: problem ?? "Every screen is black and the keyboard is off. Press Command five times to come back.")
     case .copy:
       guard let s = r.target.flatMap(engine.find) else { return Reply(ok: false, text: "No display called \(r.target ?? "that").") }
       copies.show(.display(s.drawID, s.title), on: nil); return Reply(ok: true, text: "\(s.title) is shown in a window.")
@@ -129,6 +138,7 @@ import SwiftUI
     case .night: mac.refresh(); mac.setNightShift(mac.nightShift != true)
     case .awake: mac.setAwake(!mac.isAwake)
     case .sleep: mac.sleepDisplays()
+    case .clean: clean()
     case .black: let rest = engine.screens.filter { !$0.live.isMain && !$0.live.isVirtual }, on = !rest.contains(where: \.isBlack); for s in rest { engine.setBlack(s, on) }
     case .share: panel.close(); share.toggle()
     case .hold: share.hold(!share.state.isHolding)

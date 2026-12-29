@@ -27,3 +27,4 @@ These need hands, eyes or a cable. Every step says what should happen. If a scre
 23. **Black out.** Turn it on for the display you are not using. It goes black. Click it and it comes back.
 24. **Live picture.** In More, choose Picture in picture, In a Window. Right-click the picture to crop it, mirror it or let clicks through.
 25. **Arrange.** In Settings, Arrangement, drag a display to another side. The pointer now crosses over there.
+26. **Cleaning Mode.** Open Tools and press Cleaning Mode. All screens go black. Type, click and scroll: nothing happens but the hint. Leave it for a minute: the displays sleep. Move the mouse, press ⌘ five times, and everything is back. Before relying on it overnight, run `date; sleep 600; date` in Terminal with the lid closed, and see that ten minutes passed and not more.

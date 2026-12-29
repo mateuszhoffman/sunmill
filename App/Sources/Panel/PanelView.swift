@@ -94,13 +94,13 @@ struct ToolGrid: View {
   var close: () -> Void
   private var mac: MacSwitches { SunmillApp.shared.mac }
   private var real: [Screen] { engine.screens.filter { !$0.live.isVirtual } }
-  private enum Tool: Hashable { case dark, night, tone, awake, match, same, which, virtual, float, sleep }
+  private enum Tool: Hashable { case dark, night, tone, awake, match, same, which, virtual, float, sleep, clean }
   private var tools: [Tool] {
     var t: [Tool] = []
     if real.count > 1 { t += [.match, .same, .which] }
     t += [.virtual, .float, .awake]
     if mac.canSetDark { t.append(.dark) }; if mac.nightShift != nil { t.append(.night) }; if mac.trueTone != nil { t.append(.tone) }
-    return t + [.sleep]
+    return t + [.sleep, .clean]
   }
 
   var body: some View {
@@ -137,6 +137,7 @@ struct ToolGrid: View {
         if SunmillApp.shared.copies.hasWindows { Button("Stop All") { SunmillApp.shared.copies.stopAll() } }
       }
     case .sleep: ActionRow(title: "Sleep Displays", value: "Now") { close(); mac.sleepDisplays() }
+    case .clean: ActionRow(title: "Cleaning Mode", value: "Black, keys off") { SunmillApp.shared.clean() }.help("Every screen goes black and the keyboard, mouse and trackpad do nothing, for cleaning or for the night. The Mac keeps working. Press ⌘ five times to come back.")
     }
   }
   private struct Pair { var id: String, a: Screen, b: Screen }

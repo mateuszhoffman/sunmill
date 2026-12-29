@@ -41,7 +41,7 @@ The battery itself was not measured.
 
 ## On pretend displays
 
-162 automated tests run on displays made of numbers. They cover telling displays apart, damaged save files, a wake that scrambles everything, monitors that wake late or never answer, automatic return, the light it learns, and which text counts as private.
+167 automated tests run on displays made of numbers. They cover telling displays apart, damaged save files, a wake that scrambles everything, monitors that wake late or never answer, automatic return, the light it learns, and which text counts as private.
 
 For Macs and displays we don't own, the tests cover:
 
@@ -64,6 +64,7 @@ A test with pretend displays shows that Sunmill makes the right decision. It can
 - The global keys and the Shortcuts actions. The build registers them. The brightness keys were only checked with made-up key presses handed to the app, in both forms a keyboard sends them.
 - A real Teams or Zoom meeting. A second program listed and captured the shared display, which is what those apps do.
 - Bring a Window, and choosing a window for a live picture.
+- Cleaning Mode on real screens and a real keyboard, and whether the Mac keeps working overnight with the lid closed. Its keys were only checked with made-up presses.
 - The learned light over real days.
 - VoiceOver by ear. Labels and values were read through the accessibility interface.
 - An update from one published version to the next. There is only one so far.

@@ -74,6 +74,7 @@ enum Shots {
     }
     if arg("stage") == "drag" { await drag(app); return }
     if arg("stage") == "keys" { await keys(app); return }
+    if arg("stage") == "clean" { await clean(app); return }
     if arg("stage") == "exercise" { await exercise(e); return }
     if arg("stage") == "controls" { await controls(app); return }
     if arg("stage") == "pointer" { await app.share.start(); try? await Task.sleep(for: .seconds(1)); await app.share.exercisePointer(); app.share.stop(); print("SHOT done"); fflush(stdout); NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0); return }
@@ -227,6 +228,22 @@ enum Shots {
     let full = [0, 0.5, 9.0 / 16, 1].map { Steps.fill($0).filter { $0 == 1 }.count }
     print("HUD \(hangs && Preferences.HUDPlace.standard == .right && full == [0, 8, 9, 16] ? "ok" : "BAD") \(shown) \(full)")
     print("KEYS others \(!key(0) && !key(49) && !media(16) ? "ok" : "BAD")"); print("SHOT done"); fflush(stdout)
+  }
+
+  /// Cleaning Mode on one small sheet, with made-up keys handed to it. The real screens and keyboard are left alone.
+  private static func clean(_ app: SunmillApp) async {
+    let c = app.cleaning!
+    func key(_ code: Int) -> Bool { let e = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(code), keyDown: true)!; e.flags = []; return c.handle(.keyDown, e) }
+    func command() -> Bool { [CGEventFlags.maskCommand, []].map { f in let e = CGEvent(keyboardEventSource: nil, virtualKey: 55, keyDown: true)!; e.flags = f; return c.handle(.flagsChanged, e) }.allSatisfy { $0 } }
+    let before = key(0), f = c.stage(), move = CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: .zero, mouseButton: .left)!
+    let kept = key(0) && key(49) && c.handle(.mouseMoved, move)
+    for _ in 0..<4 { _ = command() }; let four = c.presses; _ = key(0); let wiped = c.presses
+    for _ in 0..<3 { _ = command() }
+    let top = NSScreen.screens.first?.frame.maxY ?? 0; print("SHOT \(Int(f.minX)),\(Int(top - f.maxY)),\(Int(f.width)),\(Int(f.height))"); fflush(stdout)
+    try? await Task.sleep(for: .seconds(1.5)); let stays = c.isOn
+    _ = command(); _ = command(); try? await Task.sleep(for: .milliseconds(200))
+    print("CLEAN \(!before && kept && four == 4 && wiped == 0 && stays && !c.isOn && !key(0) ? "ok" : "BAD") swallowed \(kept), presses \(four) then \(wiped), stayed \(stays), ended \(!c.isOn)")
+    print("SHOT done"); fflush(stdout)
   }
 
   /// An invented slide with an invented password on it, and where that password is.

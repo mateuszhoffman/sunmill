@@ -18,6 +18,7 @@ A menu bar app that controls displays, for macOS 26 and later on Apple silicon. 
 - The people who test this are looking at the displays it changes. Never leave a Mac without a visible screen.
 - A size, rate, rotation or main display change goes through `tryOut`: the helper holds the way back first, and silence means no. If the helper can't start, refuse.
 - The last lit display is never switched off, and a display that was switched off returns when the last lit one goes away.
+- Cleaning Mode covers every screen and swallows all input. ⌘ five times, the rescue key, `sunmill rescue`, unlocking the Mac and a click that gets through all end it. Keep every one of those ways out.
 - Quitting leaves no dimming, hidden screen or mirroring behind. Mirroring that Sunmill did not start is not touched.
 - Tell people before running anything on real displays, and record the state first.
 

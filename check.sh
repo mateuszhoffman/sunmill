@@ -42,11 +42,12 @@ done
 # Tools takes the place of the display's controls, so both are read.
 seen=$(mktemp); cat $(walk -stage ax -fixture two -more 1 -hiddenItems "()") $(walk -stage ax -fixture two -tools 1 -hiddenItems "()") >$seen
 missing=0
-for w in "Move displays together" "Dell U3225QE brightness" "Dell U3225QE volume" "Controls for Xeneon Edge" "Text size" Contrast "Display mode" "Refresh rate" Input Connected Image "Color preset" "Color profile" "Color mode" Rotation Position Mirror "Picture in picture" "Black out" Settings "Keep Awake" "Match by Eye" "Same Text Size" "Virtual Screens" "Sleep Displays" "Bring All Back"; do
+for w in "Move displays together" "Dell U3225QE brightness" "Dell U3225QE volume" "Controls for Xeneon Edge" "Text size" Contrast "Display mode" "Refresh rate" Input Connected Image "Color preset" "Color profile" "Color mode" Rotation Position Mirror "Picture in picture" "Black out" Settings "Keep Awake" "Match by Eye" "Same Text Size" "Virtual Screens" "Sleep Displays" "Cleaning Mode" "Bring All Back"; do
   grep -qF "[$w]" $seen || { echo "Missing from the panel: $w"; missing=1; }
 done
 [ $missing = 0 ] || exit 1
 echo "All controls found"
 keys=$(walk -stage keys -fixture two -hud "Top right, like macOS"); grep -E "KEYS|HUD" $keys; [ $(grep -c "KEYS .* ok" $keys) = 3 ] || { echo "The brightness keys do not work"; exit 1; }
 grep -q "HUD ok" $keys || { echo "The brightness read-out is not at the top right, or its steps are wrong"; exit 1; }
+clean=$(walk -stage clean -fixture two); grep CLEAN $clean; grep -q "CLEAN ok" $clean || { echo "Cleaning Mode lets keys through or does not end"; exit 1; }
 drag=$(walk -stage drag -fixture two); grep DRAG $drag; [ $(grep -c "DRAG .* ok" $drag) = 2 ] || { echo "A slider does not follow the hand"; exit 1; }

@@ -2,15 +2,15 @@ import AppKit
 import Carbon.HIToolbox
 
 enum ShortcutAction: Hashable {
-  case panel, brighter, darker, rescue, share, hold, black, dark, night, awake, sleep, scene(Int)
-  static let desk: [ShortcutAction] = [.panel, .brighter, .darker, .rescue, .share, .hold, .black], mac: [ShortcutAction] = [.dark, .night, .awake, .sleep]
+  case panel, brighter, darker, rescue, share, hold, black, dark, night, awake, sleep, clean, scene(Int)
+  static let desk: [ShortcutAction] = [.panel, .brighter, .darker, .rescue, .share, .hold, .black], mac: [ShortcutAction] = [.dark, .night, .awake, .sleep, .clean]
   static let all: [ShortcutAction] = desk + mac + (1...9).map { .scene($0) }
-  var key: String { switch self { case .panel: "panel"; case .brighter: "brighter"; case .darker: "darker"; case .rescue: "rescue"; case .share: "share"; case .hold: "hold"; case .black: "black"; case .dark: "dark"; case .night: "night"; case .awake: "awake"; case .sleep: "sleep"; case .scene(let n): "scene\(n)" } }
+  var key: String { switch self { case .panel: "panel"; case .brighter: "brighter"; case .darker: "darker"; case .rescue: "rescue"; case .share: "share"; case .hold: "hold"; case .black: "black"; case .dark: "dark"; case .night: "night"; case .awake: "awake"; case .sleep: "sleep"; case .clean: "clean"; case .scene(let n): "scene\(n)" } }
   var title: String {
     switch self {
     case .panel: "Open Sunmill"; case .brighter: "Whole desk brighter"; case .darker: "Whole desk darker"
     case .rescue: "Bring every screen back"; case .share: "Share a screen"; case .hold: "Hold the shared picture"; case .black: "Black out all but the main display"
-    case .dark: "Dark Mode"; case .night: "Night Shift"; case .awake: "Keep awake"; case .sleep: "Sleep displays"; case .scene(let n): "Scene \(n)"
+    case .dark: "Dark Mode"; case .night: "Night Shift"; case .awake: "Keep awake"; case .sleep: "Sleep displays"; case .clean: "Cleaning Mode"; case .scene(let n): "Scene \(n)"
     }
   }
 }

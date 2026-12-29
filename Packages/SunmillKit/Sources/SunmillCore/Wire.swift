@@ -4,7 +4,7 @@ import Foundation
 public struct Request: Codable, Sendable {
   public enum Verb: String, Codable, Sendable { 
     case status, light, scene, saveScene, scenes, size, keep, putBack, rescue, off, on, rotate, main, share
-    case set, refresh, mirror, black, hdr, group, dark, night, awake, copy
+    case set, refresh, mirror, black, hdr, group, dark, night, awake, copy, clean
   }
   public var verb: Verb
   public var target: String?

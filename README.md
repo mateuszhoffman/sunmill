@@ -21,6 +21,7 @@
 - **Arrangement.** Refresh rate, rotation, position, mirroring, main display, and switching a display off without unplugging it.
 - **Memory.** Each set of displays is a desk. Its arrangement, sizes, light and colors come back after sleep, docking or a restart. Identical monitors are told apart, and if Sunmill can't tell, it asks on the screens themselves.
 - **Scenes.** Save the whole desk under a name. Recall it from the menu, a key, the Shortcuts app or the command line.
+- **Cleaning Mode.** Every screen goes black and the keyboard, mouse and trackpad do nothing, so you can wipe them. After a minute without a touch the displays sleep while the Mac keeps working, which also suits a night in the same room. Press ⌘ five times to come back.
 - **Shared screen.** A second screen for your audience, shown to you as a window.
 
 A new size, refresh rate or rotation goes back by itself after 12 seconds unless you keep it. A small helper does the same if Sunmill crashes halfway. **⌃⌥⌘R brings every screen back**, bright and on, at any time.
@@ -100,7 +101,7 @@ Hold ⇧ for fine steps and ⌥ to move one display alone. You can change the gl
 
 ### The brightness keys on your keyboard
 
-They can control external displays too, and so can the volume keys. That is off until you tick it, on the welcome screen or in Settings > General, because macOS wants the Accessibility permission for it. It works with Apple keyboards, with others that send brightness as an ordinary key, and with F14 and F15. With that permission macOS shows Sunmill every key you press. Sunmill acts on the brightness and volume keys and passes the rest on. It keeps none of them.
+They can control external displays too, and so can the volume keys. That is off until you tick it, on the welcome screen or in Settings > General, because macOS wants the Accessibility permission for it. It works with Apple keyboards, with others that send brightness as an ordinary key, and with F14 and F15. With that permission macOS shows Sunmill every key you press. Sunmill acts on the brightness and volume keys and passes the rest on. It keeps none of them. Cleaning Mode needs the same permission, and throws every key away until you press ⌘ five times. The power button and Touch ID always work.
 
 ## Command line, links and assistants
 
@@ -111,12 +112,13 @@ sunmill light Dell 70
 sunmill scene Evening
 sunmill size Dell 2560
 sunmill set Dell contrast 70
+sunmill clean
 sunmill rescue
 ```
 
 `sunmill help` lists everything. `sunmill rescue` works even when the app isn't running.
 
-Links such as `sunmill://scene/Evening` work as well. Any web page can open a link, so links can't switch a display off, black it out, mirror it or set the light below 10.
+Links such as `sunmill://scene/Evening` work as well. Any web page can open a link, so links can't switch a display off, black it out, start Cleaning Mode, mirror it or set the light below 10.
 
 `sunmill mcp` lets an AI assistant on your Mac use Sunmill through the Model Context Protocol, over standard input and output.
 

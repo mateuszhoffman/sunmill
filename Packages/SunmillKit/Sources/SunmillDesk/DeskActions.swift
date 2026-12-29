@@ -357,7 +357,7 @@ public extension DeskEngine {
       guard let s = r.target.flatMap(find) else { return Reply(ok: false, text: "No display called \(r.target ?? "that").") }
       guard let v = r.value else { return Reply(ok: false, text: "Give a number.") }
       return set(s, r.key ?? "", v)
-    case .dark, .night, .awake, .copy, .share: return Reply(ok: false, text: "Only the app itself can do that.")
+    case .dark, .night, .awake, .copy, .share, .clean: return Reply(ok: false, text: "Only the app itself can do that.")
     case .rescue: await rescue(); return Reply(ok: true, text: "All screens on and bright.")
     }
   }
