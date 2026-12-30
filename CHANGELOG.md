@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.3 (2026-12-30)
 
 - Cleaning Mode, in Tools: every screen black, and the keyboard, mouse and trackpad off. After a minute without a touch the displays sleep and the Mac keeps working. Press ⌘ five times to come back.
 
