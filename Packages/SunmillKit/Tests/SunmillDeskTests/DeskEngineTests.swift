@@ -18,7 +18,11 @@ import Testing
     engine = DeskEngine(hardware: hw, store: self.store, safety: safety, settleDelay: .milliseconds(10), recheckDelay: .milliseconds(30), newDeskDelay: .milliseconds(120), habitDelay: .milliseconds(10), patience: patience, now: { [clock] in clock.time })
   }
   func start() async { await engine.start(); await quiet() }
-  func quiet() async { try? await Task.sleep(for: .milliseconds(160)) }
+  /// 160 ms in which the engine really had its turns. If the shared thread stalls, that time does not count, or the wait would be over before the engine could act.
+  func quiet() async {
+    var left = Duration.milliseconds(160)
+    while left > .zero { let t = ContinuousClock.now; try? await Task.sleep(for: min(left, .milliseconds(10))); left -= min(ContinuousClock.now - t, .milliseconds(20)) }
+  }
   func later(_ s: TimeInterval) { clock.time += s }
   func screen(_ n: String) -> Screen { engine.screens.first { $0.title.contains(n) }! }
 }
@@ -94,7 +98,7 @@ import Testing
 
   @Test func undockingAndDockingBringsEachDeskBack() async {
     let b = Bench(pair()); await b.start(); b.later(60); let home = b.engine.desk!.id
-    let strip = b.hw.displays.remove(at: 1); b.hw.send(.displaysChanged); await b.quiet()
+    let strip = b.hw.displays.remove(at: 1); b.hw.send(.displaysChanged); await b.quiet(); try? await Task.sleep(for: .milliseconds(200)) // half a desk has to stay a while to count as a new one
     #expect(b.engine.desk!.id != home); #expect(b.engine.library.desks.count == 2); b.later(60)
     var back = strip; back.id = 44; back.bounds.origin = CGPoint(x: 3360, y: 0) // macOS gives it a new number and a new place
     b.hw.displays.append(back); b.hw.send(.displaysChanged); await b.quiet()
