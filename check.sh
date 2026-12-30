@@ -5,8 +5,8 @@ set -e -o pipefail
 cd "${0:a:h}"
 command -v xcodegen >/dev/null || { echo "xcodegen is missing: brew install xcodegen"; exit 1; }
 xcodegen generate -q
-echo "Tests"; swift test --package-path Packages/SunmillKit 2>&1 | grep -E "Test run|✘|error:" || { echo "The tests did not run"; exit 1; }
-swift test --package-path Packages/SunmillKit >/dev/null 2>&1 || { echo "Tests failed"; exit 1; }
+echo "Tests"; log=$(mktemp); swift test --package-path Packages/SunmillKit >$log 2>&1 || { grep -E "Test run|✘|error:" $log; echo "Tests failed, full log: $log"; exit 1; }
+grep -E "Test run" $log || { echo "The tests did not run"; exit 1; }
 echo "Release build"
 log=$(mktemp); xcodebuild -project Sunmill.xcodeproj -scheme Sunmill -configuration Release -derivedDataPath .build build >$log 2>&1 || { grep -E "error:" $log | sort -u; echo "Build failed, full log: $log"; exit 1; }
 w=$( (grep -E "\.swift:[0-9]+:[0-9]+: warning:" $log || true) | sort -u | wc -l | tr -d ' ')

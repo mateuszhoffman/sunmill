@@ -11,7 +11,8 @@ mkdir -p "$out"
 
 # What is published is what was committed and tested.
 [[ -z "$(git status --porcelain)" ]] || { echo "Uncommitted changes: stopping." >&2; exit 1; }
-mkdir -p build; ./check.sh >build/release-check.log 2>&1 || { tail -20 build/release-check.log; exit 1; }
+check=./check.sh; ! command -v full-check >/dev/null || check=full-check # it remembers that this exact code already passed
+mkdir -p build; $check >build/release-check.log 2>&1 || { tail -20 build/release-check.log; exit 1; }
 
 xcodegen generate >/dev/null
 xcodebuild -project Sunmill.xcodeproj -scheme Sunmill -configuration Release -derivedDataPath .build/public \
